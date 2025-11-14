@@ -1,0 +1,21 @@
+{
+  "ServiceName": "mindmate-service",
+  "SourceConfiguration": {
+    "AutoDeploymentsEnabled": true,
+    "CodeRepository": {
+      "RepositoryUrl": "https://github.com/THE-S0HAM/Multimodel-llm",
+      "SourceCodeVersion": {
+        "Type": "BRANCH",
+        "Value": "main"
+      },
+      "CodeConfiguration": {
+        "ConfigurationSource": "REPOSITORY"
+      }
+    }
+  },
+  "InstanceConfiguration": {
+    "Cpu": "0.25 vCPU",
+    "Memory": "0.5 GB",
+    "InstanceRoleArn": "arn:aws:iam::838814606498:role/mindmate-infrastructure-AppRunnerRole-fZkhbcL1vlRq"
+  }
+}
