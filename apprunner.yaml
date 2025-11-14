@@ -16,4 +16,4 @@ run:
     - name: GEMINI_API_KEY
       value: "AIzaSyB4pooEA4-z93UNGKqrA_UACqP8ADYSAIU"
     - name: AWS_REGION
-      value: "us-east-1"
+      value: "ap-south-1"

@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: 'MindMate AI - Credit-Safe Infrastructure'
+Description: 'MindMate AI - Credit-Safe Infrastructure - Mumbai Region'
 
 Parameters:
   AppName:
