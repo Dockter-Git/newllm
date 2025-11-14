@@ -1,16 +1,26 @@
+import os
+import boto3
 from flask import Flask, render_template_string, request, jsonify, session
 import google.generativeai as genai
 import uuid
 from datetime import datetime
 
 app = Flask(__name__)
-app.secret_key = 'mindmate_secret_2024'
+app.secret_key = os.environ.get('SECRET_KEY', 'mindmate_secret_2024')
 
 # Configure Gemini API
-genai.configure(api_key="AIzaSyB4pooEA4-z93UNGKqrA_UACqP8ADYSAIU")
+genai.configure(api_key=os.environ.get('GEMINI_API_KEY', 'AIzaSyB4pooEA4-z93UNGKqrA_UACqP8ADYSAIU'))
 model = genai.GenerativeModel('gemini-1.5-flash')
 
-# Session storage
+# AWS DynamoDB setup
+try:
+    dynamodb = boto3.resource('dynamodb', region_name=os.environ.get('AWS_REGION', 'ap-south-1'))
+    table = dynamodb.Table('mindmate-ai-conversations')
+except:
+    dynamodb = None
+    table = None
+
+# Fallback session storage
 conversations = {}
 
 HTML_TEMPLATE = """
@@ -446,6 +456,46 @@ def home():
         conversations[session['session_id']] = []
     return render_template_string(HTML_TEMPLATE)
 
+def save_conversation(session_id, user_msg, bot_response):
+    """Save conversation to DynamoDB or fallback to memory"""
+    try:
+        if table:
+            table.put_item(
+                Item={
+                    'session_id': session_id,
+                    'timestamp': datetime.now().isoformat(),
+                    'user_message': user_msg,
+                    'bot_response': bot_response,
+                    'ttl': int(datetime.now().timestamp()) + (30 * 24 * 60 * 60)
+                }
+            )
+        else:
+            # Fallback to memory
+            if session_id not in conversations:
+                conversations[session_id] = []
+            conversations[session_id].append({'user': user_msg, 'bot': bot_response})
+    except:
+        # Fallback to memory
+        if session_id not in conversations:
+            conversations[session_id] = []
+        conversations[session_id].append({'user': user_msg, 'bot': bot_response})
+
+def get_conversation_history(session_id):
+    """Get conversation history from DynamoDB or memory"""
+    try:
+        if table:
+            response = table.query(
+                KeyConditionExpression='session_id = :sid',
+                ExpressionAttributeValues={':sid': session_id},
+                ScanIndexForward=False,
+                Limit=8
+            )
+            return response.get('Items', [])
+        else:
+            return conversations.get(session_id, [])
+    except:
+        return conversations.get(session_id, [])
+
 @app.route('/chat', methods=['POST'])
 def chat():
     try:
@@ -455,22 +505,23 @@ def chat():
         if not session_id:
             session['session_id'] = str(uuid.uuid4())
             session_id = session['session_id']
-            conversations[session_id] = []
         
         # Crisis detection
         crisis_words = ['suicide', 'kill myself', 'hurt myself', 'end it', 'want to die']
         if any(word in user_message.lower() for word in crisis_words):
             response = '🚨 I\'m very concerned about you. Please call KIRAN Mental Health Helpline at 1800-599-0019 (24/7, toll-free) immediately. You matter and help is available.'
-            conversations[session_id].append({'user': user_message, 'bot': response})
+            save_conversation(session_id, user_message, response)
             return jsonify({'response': response})
         
         # Get conversation history
-        history = conversations.get(session_id, [])
+        history = get_conversation_history(session_id)
         context = ""
         if history:
             context = "\n\nPrevious conversation:\n"
-            for exchange in history[-8:]:
-                context += f"User: {exchange['user']}\nMindMate: {exchange['bot']}\n\n"
+            for exchange in history[-8:] if isinstance(history, list) else reversed(history):
+                user_msg = exchange.get('user_message', exchange.get('user', ''))
+                bot_msg = exchange.get('bot_response', exchange.get('bot', ''))
+                context += f"User: {user_msg}\nMindMate: {bot_msg}\n\n"
         
         # Enhanced prompt
         prompt = f"""
@@ -506,11 +557,7 @@ Respond with detailed empathy and practical guidance:"""
         ai_response = response.text.strip()
         
         # Save to history
-        conversations[session_id].append({'user': user_message, 'bot': ai_response})
-        
-        # Keep last 40 exchanges
-        if len(conversations[session_id]) > 40:
-            conversations[session_id] = conversations[session_id][-40:]
+        save_conversation(session_id, user_message, ai_response)
         
         return jsonify({'response': ai_response})
         
@@ -519,10 +566,12 @@ Respond with detailed empathy and practical guidance:"""
 
 @app.route('/clear', methods=['POST'])
 def clear_session():
-    session_id = session.get('session_id')
-    if session_id and session_id in conversations:
-        conversations[session_id] = []
+    session['session_id'] = str(uuid.uuid4())
     return jsonify({'status': 'cleared'})
+
+@app.route('/health')
+def health():
+    return jsonify({'status': 'healthy', 'service': 'mindmate-aws'})
 
 if __name__ == '__main__':
     app.run(debug=True, port=8080)
