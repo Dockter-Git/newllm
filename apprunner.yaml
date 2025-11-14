@@ -17,3 +17,5 @@ run:
       value: "AIzaSyB4pooEA4-z93UNGKqrA_UACqP8ADYSAIU"
     - name: AWS_REGION
       value: "ap-south-1"
+    - name: DYNAMODB_TABLE_NAME
+      value: "mindmate-ai-conversations"
