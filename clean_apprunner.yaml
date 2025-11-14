@@ -1,0 +1,19 @@
+version: 1.0
+runtime: python3
+build:
+  commands:
+    build:
+      - pip install -r clean_requirements.txt
+run:
+  runtime-version: 3.11
+  command: gunicorn --bind 0.0.0.0:8080 clean_app:app
+  network:
+    port: 8080
+    env: PORT
+  env:
+    - name: SECRET_KEY
+      value: "mindmate_production_secret_2024"
+    - name: GEMINI_API_KEY
+      value: "AIzaSyB4pooEA4-z93UNGKqrA_UACqP8ADYSAIU"
+    - name: AWS_REGION
+      value: "ap-south-1"

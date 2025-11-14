@@ -3,10 +3,10 @@ runtime: python3
 build:
   commands:
     build:
-      - pip install -r requirements.txt
+      - pip install -r clean_requirements.txt
 run:
   runtime-version: 3.11
-  command: gunicorn --bind 0.0.0.0:8080 app:app
+  command: gunicorn --bind 0.0.0.0:8080 clean_app:app
   network:
     port: 8080
     env: PORT
@@ -17,5 +17,3 @@ run:
       value: "AIzaSyB4pooEA4-z93UNGKqrA_UACqP8ADYSAIU"
     - name: AWS_REGION
       value: "ap-south-1"
-    - name: DYNAMODB_TABLE_NAME
-      value: "mindmate-ai-conversations"
