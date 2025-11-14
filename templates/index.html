@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🧠 MindMate - Advanced AI Mental Health Companion</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ cache_buster }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="brain-icon">🧠</span>MindMate</h1>
+            <p><i class="fas fa-heart"></i> Your Advanced AI Mental Health Companion - I remember our conversations to provide personalized support</p>
+        </div>
+        
+        <div id="chat"></div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="bot-avatar">🤖</div>
+            <div class="typing-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <span>MindMate is thinking...</span>
+        </div>
+        
+        <div class="input-area">
+            <input type="text" id="input" placeholder="Share what's on your mind... I'm here to listen 💙">
+            <button class="btn send-btn" onclick="send()">
+                <i class="fas fa-paper-plane"></i> Send
+            </button>
+            <button class="btn clear-btn" onclick="clearChat()">
+                <i class="fas fa-refresh"></i> New Session
+            </button>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='script.js') }}?v={{ cache_buster }}"></script>
+</body>
+</html>

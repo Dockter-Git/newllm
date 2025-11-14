@@ -1,0 +1,18 @@
+version: 1.0
+runtime: python3
+build:
+  commands:
+    build:
+      - echo "Installing dependencies"
+      - pip install -r requirements.txt
+run:
+  runtime-version: 3.11
+  command: gunicorn --bind 0.0.0.0:8080 app:app
+  network:
+    port: 8080
+    env: PORT
+  env:
+    - name: SECRET_KEY
+      value: "mindmate_production_secret_2024"
+    - name: AWS_REGION
+      value: "us-east-1"

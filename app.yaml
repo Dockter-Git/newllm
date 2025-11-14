@@ -1,0 +1,18 @@
+runtime: python311
+
+env_variables:
+  SECRET_KEY: "mindmate_production_secret_2024"
+  GEMINI_API_KEY: "AIzaSyB4pooEA4-z93UNGKqrA_UACqP8ADYSAIU"
+
+automatic_scaling:
+  min_instances: 1
+  max_instances: 10
+  target_cpu_utilization: 0.6
+
+resources:
+  cpu: 1
+  memory_gb: 0.5
+
+handlers:
+- url: /.*
+  script: auto
